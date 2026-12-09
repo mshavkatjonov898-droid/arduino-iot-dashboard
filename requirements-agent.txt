@@ -1,0 +1,10 @@
+# Dependencies of the RAG coding agent (agent.py) - not needed in Docker.
+# Aider is best installed in its own environment:
+#   python -m pip install aider-install && aider-install
+# Ollama models:
+#   ollama pull nomic-embed-text
+#   ollama pull qwen2.5-coder:3b
+-r requirements-dev.txt
+requests>=2.31
+numpy>=1.26
+beautifulsoup4>=4.12

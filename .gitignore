@@ -1,0 +1,10 @@
+.aider*
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+knowledge.json
+rag_context.md
+docs/mqtt_samples.json

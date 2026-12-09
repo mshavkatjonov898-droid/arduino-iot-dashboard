@@ -1,0 +1,27 @@
+[
+  {
+    "id": "build",
+    "title": "Build the complete MQTT dashboard",
+    "prompt": "Develop a Python Flask web dashboard for Arduino UNO R4 WiFi sensor data. Connect to the MQTT broker {MQTT_HOST}:{MQTT_PORT} with paho-mqtt 2.x (CallbackAPIVersion.VERSION2) and subscribe to all five topics: {TOPICS}. Parse each payload in payload.py (JSON objects, plain numbers, key=value text) into a flat dict and raise PayloadError for malformed messages. Store readings in the thread-safe SensorStore (sensor_store.py) protected by threading.RLock, keeping the latest value and a bounded history per sensor. Run the MQTT network loop in a background thread with loop_start() and connect_async() and automatic reconnect via reconnect_delay_set(). In app.py provide create_app(store, mqtt_service), the dashboard page '/', '/health', '/api/status', '/api/sensors' and '/api/sensors/<sensor>' returning JSON. The page in templates/index.html with static/dashboard.js must poll the API with fetch() every second and update values without reloading, show MQTT connection status and stay usable when no data is available."
+  },
+  {
+    "id": "status",
+    "title": "Improve MQTT connection status display",
+    "prompt": "Improve the MQTT connection status handling. MQTTService must expose states connecting, connected, reconnecting, connection_refused and stopped through get_status(), record the last error and the number of reconnects, and the dashboard must show a coloured badge (green connected, amber connecting/reconnecting, red otherwise) with the last error as tooltip."
+  },
+  {
+    "id": "malformed",
+    "title": "Harden handling of malformed messages",
+    "prompt": "Harden MQTT payload processing. MQTTService.handle_message must never raise: unsupported topics are counted as messages_unsupported, malformed payloads (empty, invalid UTF-8, broken JSON, NaN or Infinity, empty objects) are counted as messages_invalid and stored in the recent error log shown on the dashboard. Valid data from other sensors must continue to be processed."
+  },
+  {
+    "id": "charts",
+    "title": "Add real-time charts",
+    "prompt": "Add a small real-time line chart to every sensor card. Use the history returned by /api/sensors?history=60 and draw it on an HTML canvas in static/dashboard.js without external libraries. Booleans are drawn as 0/1, strings are ignored, and a sensor without numeric history shows 'no numeric history'."
+  },
+  {
+    "id": "stale",
+    "title": "Mark stale sensor data",
+    "prompt": "Mark sensor cards as stale when the last reading is older than STALE_AFTER_SECONDS from config.py. /api/sensors must return age_seconds and stale for every sensor, and the dashboard must show the age of the data (e.g. '3 s ago') and an amber border for stale cards."
+  }
+]

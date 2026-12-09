@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arduino IoT Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <div>
+        <h1>Arduino IoT Monitoring Dashboard</h1>
+        <p class="subtitle">Arduino UNO R4 WiFi &middot; MQTT broker <code>{{ broker }}</code></p>
+    </div>
+    <div class="status-box">
+        <span id="mqtt-status" class="badge badge-unknown">MQTT: loading&hellip;</span>
+        <span id="server-status" class="badge badge-unknown">Server: loading&hellip;</span>
+    </div>
+</header>
+
+<main>
+    <p id="no-data" class="notice">
+        Waiting for sensor data&hellip; The dashboard stays operational and updates automatically
+        as soon as the Arduino publishes messages.
+    </p>
+
+    <section id="sensors" class="grid">
+        {% for sensor in sensors %}
+        <article class="card" id="card-{{ sensor }}" data-sensor="{{ sensor }}">
+            <div class="card-head">
+                <h2>{{ meta.get(sensor, {}).get('title', sensor) }}</h2>
+                <span class="age" id="age-{{ sensor }}">no data</span>
+            </div>
+            <p class="topic"><code>{% for t, s in topics.items() if s == sensor %}{{ t }}{% endfor %}</code></p>
+            <div class="values" id="values-{{ sensor }}">
+                <p class="empty">No data available</p>
+            </div>
+            <canvas class="chart" id="chart-{{ sensor }}" width="320" height="90"></canvas>
+        </article>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Message statistics</h2>
+        <ul class="stats">
+            <li>Received: <strong id="stat-received">0</strong></li>
+            <li>Valid: <strong id="stat-valid">0</strong></li>
+            <li>Invalid: <strong id="stat-invalid">0</strong></li>
+            <li>Unsupported topic: <strong id="stat-unsupported">0</strong></li>
+        </ul>
+        <h3>Recent rejected messages</h3>
+        <table>
+            <thead><tr><th>Time</th><th>Topic</th><th>Payload</th><th>Reason</th></tr></thead>
+            <tbody id="errors"><tr><td colspan="4" class="empty">None</td></tr></tbody>
+        </table>
+    </section>
+</main>
+
+<footer>Updates every {{ refresh_ms }} ms without page refresh &middot; data older than {{ stale_after }} s is marked stale</footer>
+
+<script>
+    window.DASHBOARD_CONFIG = {
+        refreshMs: {{ refresh_ms | int }},
+        historyPoints: 60
+    };
+</script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
